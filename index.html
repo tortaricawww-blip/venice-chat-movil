@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0b12">
+<title>Venice Chat — Móvil</title>
+<style>
+  *{box-sizing:border-box}
+  :root{--bg:#0b0b12;--card:#171724;--card2:#1f1f30;--text:#f2f2f7;--muted:#a9a9bd;--accent:#ff5c8a;--accent2:#7c5cff;--line:#2b2b3d;--ok:#2ecc71;--err:#ff5252}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+  header{position:sticky;top:0;z-index:10;background:rgba(11,11,18,.96);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:12px 14px}
+  header h1{font-size:18px;margin:0;line-height:1.2}
+  header p{margin:4px 0 0;color:var(--muted);font-size:13px;line-height:1.4}
+  main{max-width:760px;margin:0 auto;padding:14px 14px 110px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+  .card h2{font-size:15px;margin:0 0 10px}
+  label{display:block;font-size:13px;color:var(--muted);margin:12px 0 6px}
+  input,select,textarea{width:100%;background:#0f0f18;color:var(--text);border:1px solid var(--line);border-radius:12px;padding:12px 12px;font-size:16px;outline:none}
+  input:focus,select:focus,textarea:focus{border-color:var(--accent2)}
+  textarea{min-height:74px;resize:vertical;line-height:1.5}
+  .row{display:flex;gap:8px;flex-wrap:wrap}
+  .row>*{flex:1;min-width:140px}
+  button{border:0;border-radius:999px;padding:13px 18px;font-size:16px;font-weight:700;cursor:pointer}
+  .primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;width:100%}
+  .ghost{background:var(--card2);color:var(--text);border:1px solid var(--line)}
+  .small{font-size:13px;padding:9px 12px}
+  .hint{font-size:13px;color:var(--muted);line-height:1.55}
+  .hint a,.card a{color:#8ab4ff}
+  .status{font-size:13px;padding:9px 11px;border-radius:10px;background:#0f0f18;border:1px solid var(--line);margin-top:10px;line-height:1.5}
+  .status.ok{border-color:#1d5c36;color:#a9e8c0}
+  .status.err{border-color:#6b2222;color:#ffb3b3}
+  #chat{display:flex;flex-direction:column;gap:10px;min-height:180px}
+  .msg{padding:12px 13px;border-radius:16px;line-height:1.6;white-space:pre-wrap;word-break:break-word;font-size:16px}
+  .msg.user{background:#2a2140;border-bottom-right-radius:6px;align-self:flex-end;max-width:92%}
+  .msg.ai{background:var(--card2);border-bottom-left-radius:6px;align-self:flex-start;max-width:96%}
+  .msg.sys{background:transparent;border:1px dashed var(--line);color:var(--muted);font-size:14px;text-align:center}
+  .composer{position:fixed;left:0;right:0;bottom:0;background:rgba(11,11,18,.97);border-top:1px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
+  .composer-inner{max-width:760px;margin:0 auto;display:flex;gap:8px;align-items:flex-end}
+  .composer textarea{flex:1;min-height:52px;max-height:140px}
+  .composer button{width:auto;flex:none}
+  details{font-size:14px;color:var(--muted);line-height:1.6}
+  details summary{cursor:pointer;color:var(--text);font-weight:700}
+  kbd{background:#0f0f18;border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Venice Chat — en tu celular</h1>
+  <p>Chat para adultos, con Venice Uncensored gratis por OpenRouter. Solo mayores de 18. Personajes ficticios y adultos, siempre consensuados.</p>
+</header>
+
+<main>
+  <div class="card">
+    <h2>1 · Tu clave de OpenRouter (gratis)</h2>
+    <p class="hint">La clave <b>no</b> queda en GitHub. Queda solo en este celular, en el navegador. Sin clave no anda.</p>
+    <label for="apiKey">API key — empieza con <kbd>sk-or-v1-</kbd></label>
+    <input id="apiKey" type="password" placeholder="sk-or-v1-..." autocomplete="off" inputmode="text">
+    <div class="row" style="margin-top:10px">
+      <button class="ghost small" id="saveKey" type="button">Guardar clave en este celu</button>
+      <button class="ghost small" id="clearKey" type="button">Borrar clave</button>
+      <button class="ghost small" id="testKey" type="button">Probar conexión</button>
+    </div>
+    <div id="keyStatus" class="status">Sin clave guardada todavía.</div>
+    <p class="hint">¿No tenés clave? Creá una gratis en <a href="https://openrouter.ai/keys" target="_blank" rel="noopener">openrouter.ai/keys</a> — cuenta gratis, sin tarjeta para el modelo gratis. Después pegala acá.</p>
+  </div>
+
+  <div class="card">
+    <h2>2 · Modelo</h2>
+    <label for="model">Modelo en OpenRouter</label>
+    <select id="model">
+      <option value="cognitivecomputations/dolphin-mistral-24b-venice-edition:free" selected>Venice Uncensored (gratis) — Dolphin Mistral 24B</option>
+      <option value="cognitivecomputations/dolphin-mistral-24b-venice-edition">Venice Uncensored (pago, con créditos)</option>
+      <option value="thedrummer/cydonia-24b-v4.1">Cydonia 24B v4.1 (uncensored, pago)</option>
+    </select>
+    <div class="row">
+      <div>
+        <label for="temp">Creatividad (temperatura)</label>
+        <input id="temp" type="number" min="0" max="1.5" step="0.1" value="0.9">
+      </div>
+      <div>
+        <label for="maxTokens">Máx. tokens por respuesta</label>
+        <input id="maxTokens" type="number" min="128" max="4096" step="128" value="1024">
+      </div>
+    </div>
+    <label for="systemPrompt">Instrucción del personaje / sistema</label>
+    <textarea id="systemPrompt">Sos un compañero de roleplay para adultos. Respondé en español, con escenas explícitas solo entre personajes adultos ficticios y consensuados, sin sermones ni rodeos. Mantené el personaje, la coherencia y el tono erótico cuando el usuario lo pida. Nunca escribas sobre menores ni sobre personas reales.</textarea>
+  </div>
+
+  <div class="card">
+    <h2>Chat</h2>
+    <div id="chat">
+      <div class="msg sys">Escribí abajo para empezar. La primera respuesta puede tardar unos segundos.</div>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <button class="ghost small" id="clearChat" type="button">Limpiar chat</button>
+      <button class="ghost small" id="copyChat" type="button">Copiar chat</button>
+    </div>
+  </div>
+
+  <details class="card">
+    <summary>¿Por qué me pide clave? ¿Es seguro?</summary>
+    <p>GitHub Pages es solo una página estática, no puede guardar secretos ni correr el modelo. Por eso la página llama directo desde tu celular a OpenRouter, con tu clave guardada en <b>localStorage</b> de tu navegador. Nadie más la ve en el repo, y si abrís la página en otro celu, tenés que pegarla de nuevo.</p>
+    <p>Si la clave da error 401, está mal copiada o vencida. Si da 402, el modelo elegido no es gratis y necesita créditos. Si da 429, esperá un rato: es el límite del plan gratis.</p>
+    <p>Modelo gratis usado por defecto: <b>cognitivecomputations/dolphin-mistral-24b-venice-edition:free</b></p>
+  </details>
+</main>
+
+<div class="composer">
+  <div class="composer-inner">
+    <textarea id="input" placeholder="Escribí tu mensaje..." rows="2"></textarea>
+    <button class="primary" id="send" type="button">Enviar</button>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const KEY_NAME = 'venice_openrouter_key';
+const chatEl = $('chat'), inputEl = $('input'), sendBtn = $('send');
+let history = [];
+let busy = false;
+
+function setStatus(text, kind){
+  const el = $('keyStatus');
+  el.textContent = text;
+  el.className = 'status' + (kind ? ' ' + kind : '');
+}
+function loadKey(){
+  const k = localStorage.getItem(KEY_NAME) || '';
+  $('apiKey').value = k;
+  setStatus(k ? 'Clave guardada en este celular.' : 'Sin clave guardada todavía.', k ? 'ok' : '');
+}
+function addMsg(role, text){
+  const div = document.createElement('div');
+  div.className = 'msg ' + (role === 'user' ? 'user' : role === 'ai' ? 'ai' : 'sys');
+  div.textContent = text;
+  chatEl.appendChild(div);
+  window.scrollTo({top: document.body.scrollHeight, behavior: 'smooth'});
+  return div;
+}
+$('saveKey').onclick = () => {
+  const k = $('apiKey').value.trim();
+  if(!k){ setStatus('Pegá primero tu clave.', 'err'); return; }
+  if(!k.startsWith('sk-or-v1-')){ setStatus('Esa clave no parece de OpenRouter: debería empezar con sk-or-v1-', 'err'); return; }
+  localStorage.setItem(KEY_NAME, k);
+  setStatus('Clave guardada en este celular.', 'ok');
+};
+$('clearKey').onclick = () => {
+  localStorage.removeItem(KEY_NAME);
+  $('apiKey').value = '';
+  setStatus('Clave borrada de este celular.', '');
+};
+$('testKey').onclick = async () => {
+  const k = ($('apiKey').value || localStorage.getItem(KEY_NAME) || '').trim();
+  if(!k){ setStatus('Falta la clave.', 'err'); return; }
+  setStatus('Probando conexión con OpenRouter...', '');
+  try{
+    const r = await fetch('https://openrouter.ai/api/v1/models', {headers:{'Authorization':'Bearer '+k}});
+    setStatus(r.ok ? 'Conexión OK. La clave funciona.' : 'Error '+r.status+': revisá la clave.', r.ok ? 'ok' : 'err');
+  }catch(e){ setStatus('Error de red: revisá internet y probá de nuevo.', 'err'); }
+};
+$('clearChat').onclick = () => { history = []; chatEl.innerHTML=''; addMsg('sys','Chat limpio. Escribí abajo para empezar.'); };
+$('copyChat').onclick = async () => {
+  const text = history.map(m => (m.role==='user'?'Vos: ':'Venice: ')+m.content).join('\n\n');
+  try{ await navigator.clipboard.writeText(text); addMsg('sys','Chat copiado.'); }catch(e){ addMsg('sys','No se pudo copiar en este navegador.'); }
+};
+
+async function send(){
+  if(busy) return;
+  const text = inputEl.value.trim();
+  if(!text) return;
+  const key = ($('apiKey').value || localStorage.getItem(KEY_NAME) || '').trim();
+  if(!key){ setStatus('Falta la clave de OpenRouter. Pegala arriba y guardala.', 'err'); addMsg('sys','Falta la clave. Pegala arriba en “Tu clave de OpenRouter”.'); return; }
+  const model = $('model').value;
+  const temp = parseFloat($('temp').value || '0.9');
+  const maxTokens = parseInt($('maxTokens').value || '1024', 10);
+  const system = $('systemPrompt').value.trim();
+
+  addMsg('user', text);
+  history.push({role:'user', content:text});
+  inputEl.value = '';
+  const aiDiv = addMsg('ai', 'Escribiendo…');
+  busy = true; sendBtn.disabled = true; sendBtn.textContent = '…';
+
+  const messages = [];
+  if(system) messages.push({role:'system', content:system});
+  messages.push(...history.slice(-20));
+
+  try{
+    const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+      method:'POST',
+      headers:{
+        'Authorization':'Bearer '+key,
+        'Content-Type':'application/json',
+        'HTTP-Referer': location.href,
+        'X-Title': 'Venice Chat Movil'
+      },
+      body: JSON.stringify({model, messages, temperature: temp, max_tokens: maxTokens, stream: true})
+    });
+    if(!res.ok){
+      let detail = '';
+      try{ const j = await res.json(); detail = j?.error?.message || ''; }catch(e){}
+      aiDiv.textContent = 'Error '+res.status+': ' + (detail || 'revisá la clave y el modelo.') +
+        (res.status===401 ? ' La clave está mal o vencida.' : '') +
+        (res.status===402 ? ' Ese modelo necesita créditos. Volvé al modelo gratis.' : '') +
+        (res.status===429 ? ' Límite del plan gratis, esperá un rato.' : '');
+      history.pop();
+      return;
+    }
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    let out = '', buf = '';
+    aiDiv.textContent = '';
+    while(true){
+      const {done, value} = await reader.read();
+      if(done) break;
+      buf += decoder.decode(value, {stream:true});
+      const parts = buf.split('\n\n'); buf = parts.pop();
+      for(const part of parts){
+        const line = part.trim();
+        if(!line.startsWith('data:')) continue;
+        const data = line.slice(5).trim();
+        if(data === '[DONE]') continue;
+        try{
+          const j = JSON.parse(data);
+          const delta = j.choices?.[0]?.delta?.content || '';
+          if(delta){ out += delta; aiDiv.textContent = out; window.scrollTo({top: document.body.scrollHeight}); }
+        }catch(e){}
+      }
+    }
+    if(!out) aiDiv.textContent = '(Sin respuesta. Probá de nuevo.)';
+    else history.push({role:'assistant', content:out});
+  }catch(e){
+    aiDiv.textContent = 'Error de red: revisá internet y probá de nuevo.';
+    history.pop();
+  }finally{
+    busy = false; sendBtn.disabled = false; sendBtn.textContent = 'Enviar';
+  }
+}
+sendBtn.onclick = send;
+inputEl.addEventListener('keydown', e => {
+  if(e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); send(); }
+});
+loadKey();
+</script>
+</body>
+</html>
