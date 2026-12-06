@@ -47,7 +47,7 @@
 <body>
 <header>
   <h1>Venice Chat — en tu celular</h1>
-  <p>Chat para adultos, con Venice Uncensored gratis por OpenRouter. Solo mayores de 18. Personajes ficticios y adultos, siempre consensuados.</p>
+  <p>Chat para adultos, con Venice Uncensored por OpenRouter. Solo mayores de 18. Personajes ficticios y adultos, siempre consensuados.</p>
 </header>
 
 <main>
@@ -62,16 +62,17 @@
       <button class="ghost small" id="testKey" type="button">Probar conexión</button>
     </div>
     <div id="keyStatus" class="status">Sin clave guardada todavía.</div>
-    <p class="hint">¿No tenés clave? Creá una gratis en <a href="https://openrouter.ai/keys" target="_blank" rel="noopener">openrouter.ai/keys</a> — cuenta gratis, sin tarjeta para el modelo gratis. Después pegala acá.</p>
+    <p class="hint">¿No tenés clave? Creá una gratis en <a href="https://openrouter.ai/keys" target="_blank" rel="noopener">openrouter.ai/keys</a>. Después pegala acá. El modelo Venice ya no es gratis: necesita créditos en OpenRouter, pero es muy barato, unos $0,20 por millón de tokens de entrada y $0,90 por millón de salida.</p>
   </div>
 
   <div class="card">
     <h2>2 · Modelo</h2>
     <label for="model">Modelo en OpenRouter</label>
     <select id="model">
-      <option value="cognitivecomputations/dolphin-mistral-24b-venice-edition:free" selected>Venice Uncensored (gratis) — Dolphin Mistral 24B</option>
-      <option value="cognitivecomputations/dolphin-mistral-24b-venice-edition">Venice Uncensored (pago, con créditos)</option>
+      <option value="cognitivecomputations/dolphin-mistral-24b-venice-edition" selected>Venice Uncensored — Dolphin Mistral 24B (pago, muy barato)</option>
       <option value="thedrummer/cydonia-24b-v4.1">Cydonia 24B v4.1 (uncensored, pago)</option>
+      <option value="nvidia/nemotron-3-ultra-550b-a55b:free">Nemotron 3 Ultra (gratis, pero puede negarse a contenido adulto)</option>
+      <option value="google/gemma-4-31b-it:free">Gemma 4 31B (gratis, pero puede negarse a contenido adulto)</option>
     </select>
     <div class="row">
       <div>
@@ -101,8 +102,8 @@
   <details class="card">
     <summary>¿Por qué me pide clave? ¿Es seguro?</summary>
     <p>GitHub Pages es solo una página estática, no puede guardar secretos ni correr el modelo. Por eso la página llama directo desde tu celular a OpenRouter, con tu clave guardada en <b>localStorage</b> de tu navegador. Nadie más la ve en el repo, y si abrís la página en otro celu, tenés que pegarla de nuevo.</p>
-    <p>Si la clave da error 401, está mal copiada o vencida. Si da 402, el modelo elegido no es gratis y necesita créditos. Si da 429, esperá un rato: es el límite del plan gratis.</p>
-    <p>Modelo gratis usado por defecto: <b>cognitivecomputations/dolphin-mistral-24b-venice-edition:free</b></p>
+    <p>Si la clave da error 401, está mal copiada o vencida. Si da 402, el modelo elegido necesita créditos: cargá créditos en OpenRouter. Si da 404 con el modelo gratis, es porque OpenRouter lo sacó: la versión gratis de Venice dejó de existir en noviembre de 2026, usá la versión paga del desplegable. Si da 429, esperá un rato: es el límite del plan gratis.</p>
+    <p>Modelo usado por defecto: <b>cognitivecomputations/dolphin-mistral-24b-venice-edition</b> (pago, $0,20 / $0,90 por millón de tokens)</p>
   </details>
 </main>
 
@@ -202,7 +203,8 @@ async function send(){
       try{ const j = await res.json(); detail = j?.error?.message || ''; }catch(e){}
       aiDiv.textContent = 'Error '+res.status+': ' + (detail || 'revisá la clave y el modelo.') +
         (res.status===401 ? ' La clave está mal o vencida.' : '') +
-        (res.status===402 ? ' Ese modelo necesita créditos. Volvé al modelo gratis.' : '') +
+        (res.status===402 ? ' Ese modelo necesita créditos en OpenRouter.' : '') +
+        (res.status===404 ? ' Ese modelo ya no existe o no es gratis. Probá con Venice Uncensored (pago) del desplegable.' : '') +
         (res.status===429 ? ' Límite del plan gratis, esperá un rato.' : '');
       history.pop();
       return;

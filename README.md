@@ -1,8 +1,10 @@
 # Venice Chat — Móvil
 
-Chat para adultos en el navegador del celular, con **Venice Uncensored gratis por OpenRouter**.
+Chat para adultos en el navegador del celular, con **Venice Uncensored por OpenRouter**.
 
-Modelo por defecto: `cognitivecomputations/dolphin-mistral-24b-venice-edition:free`
+Modelo por defecto: `cognitivecomputations/dolphin-mistral-24b-venice-edition` (pago, muy barato: $0,20 / $0,90 por millón de tokens)
+
+> La versión gratis `:free` de Venice dejó de existir en OpenRouter en noviembre de 2026 (da error 404). Por eso el modelo por defecto ahora es la versión paga, que necesita créditos en OpenRouter. Con $5 de crédito alcanzan muchísimos chats. En el desplegable también hay dos modelos gratis (Nemotron 3 Ultra y Gemma 4 31B), pero pueden negarse a contenido adulto.
 
 Solo para mayores de 18. Personajes ficticios y adultos, siempre consensuados.
 
@@ -33,7 +35,8 @@ La clave **no** queda en este repositorio. Queda solo en `localStorage` del nave
 ## Errores comunes
 
 - **401**: la clave está mal copiada o vencida. Creá otra en OpenRouter.
-- **402**: el modelo elegido necesita créditos. Volvé al modelo gratis del desplegable.
+- **402**: el modelo elegido necesita créditos. Cargá créditos en OpenRouter.
+- **404**: el modelo ya no existe o su versión gratis fue retirada. Usá Venice Uncensored (pago) del desplegable.
 - **429**: límite del plan gratis. Esperá un rato.
 
 ## Privacidad
